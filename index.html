@@ -21,7 +21,7 @@ else{Q=1;v.textContent='连接中…'}};
 addEventListener('pagehide',()=>{clearTimeout(P);B()});
 document.onvisibilitychange=()=>{if(document.hidden){clearTimeout(P);B()}};
 R();
-u.onclick=async()=>{try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.replace(location.pathname)};
+u.onclick=async()=>{clearTimeout(P);localStorage.w=JSON.stringify(N);B();try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.replace(location.pathname)};
 if(location.search)history.replaceState(0,'',location.pathname);
 E=new TextEncoder();X=new TextDecoder();
 str=x=>{b=E.encode(x);return[b.length>>8,b.length&255,...b]};
