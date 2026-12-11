@@ -1,5 +1,5 @@
 <meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;background:#eee}.w{position:absolute;width:180px;background:#ff8}.w b{float:right;cursor:pointer;color:#999}textarea{width:100%;height:80px;border:0;background:0;font-size:16px}#a{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:#111;color:#fff;font-size:30px}#v{position:fixed;right:14px;top:14px;z-index:9;padding:12px 20px;border-radius:24px;border:0;background:#111;color:#fff;font-size:16px}#u{position:fixed;left:14px;top:14px;z-index:9;padding:12px 20px;border-radius:24px;border:0;background:#111;color:#fff;font-size:16px}#s{position:fixed;left:50%;transform:translateX(-50%);top:28px;color:#999;font-size:13px}</style><div id=c></div><button id=u>更新</button><div id=s>连接中</div><button id=v>保存</button><button id=a>+</button><script>
-T='ww/4d1f6fbb93f3a8bb063d';C=Math.random().toString(36).slice(2,8);P=Q=0;
+T='ww/4d1f6fbb93f3a8bb063d';C=Math.random().toString(36).slice(2,8);P=Q=G=0;
 try{N=JSON.parse(localStorage.w||'{}')}catch(e){N={}}
 R=()=>{e=document.activeElement;i=e.dataset&&e.dataset.i;s=e.selectionStart;
 L=Object.values(N).filter(n=>!n.d).sort((x,y)=>x.id<y.id?-1:1);
@@ -27,7 +27,7 @@ E=new TextEncoder();X=new TextDecoder();
 str=x=>{b=E.encode(x);return[b.length>>8,b.length&255,...b]};
 len=n=>{o=[];do{d=n%128;n>>=7;if(n)d|=128;o.push(d)}while(n);return o};
 pkt=(t,b)=>new Uint8Array([t,...len(b.length),...b]);
-B=()=>W.readyState==1&&W.send(pkt(51,[...str(T),0,7,...E.encode(JSON.stringify({v:Date.now(),b:C,n:Object.values(N).filter(n=>!n.d||Date.now()-n.v<6e8)}))]));
+B=()=>{if(!G){Q=1;return}W.readyState==1&&W.send(pkt(51,[...str(T),0,7,...E.encode(JSON.stringify({v:Date.now(),b:C,n:Object.values(N).filter(n=>!n.d||Date.now()-n.v<6e8)}))]))};
 K=()=>{buf=[];F=0;W=new WebSocket('wss://broker-cn.emqx.io:8084/mqtt','mqtt');W.binaryType='arraybuffer';
 setTimeout(()=>{if(!F)try{W.close()}catch(e){}},5e3);
 W.onopen=()=>W.send(pkt(16,[...str('MQTT'),4,2,0,0,...str(C)]));
@@ -36,14 +36,14 @@ while(buf.length>1){y=buf[0]>>4;j=1;m=1;L=0;do{if(j>=buf.length)return;d=buf[j++
 if(buf.length<j+L)return;
 q=new Uint8Array(buf.slice(j,j+L));buf=buf.slice(j+L);
 if(y==2){F=1;s.textContent='已连接';W.send(pkt(130,[0,1,...str(T),0]));
-setTimeout(()=>{if(Q){Q=0;B();v.textContent='保存中…'}},2e3)}
+setTimeout(()=>{if(!G){G=1;if(Q){Q=0;B();v.textContent='保存中…'}}},3e3)}
 if(y==3)try{o=JSON.parse(X.decode(q.slice(2+((q[0]<<8)|q[1]))));
-if(o.b!=C){r={};o.n.forEach(m=>{r[m.id]=m;if(!N[m.id]||m.v>N[m.id].v)N[m.id]=m});
+G=1;if(o.b!=C){r={};o.n.forEach(m=>{r[m.id]=m;if(!N[m.id]||m.v>N[m.id].v)N[m.id]=m});
 R();localStorage.w=JSON.stringify(N);
 if(Q){Q=0;B();v.textContent='保存中…'}
 else if(Object.values(N).some(n=>!r[n.id]||n.v>r[n.id].v))S()}}catch(e){}
 if(y==4)v.textContent='已保存';
 }};
-W.onclose=()=>{s.textContent='连接断开，重连中';setTimeout(K,3e3)};W.onerror=()=>W.close()};
+W.onclose=()=>{G=0;s.textContent='连接断开，重连中';setTimeout(K,3e3)};W.onerror=()=>W.close()};
 K();setInterval(()=>W.readyState==1&&W.send(new Uint8Array([192,0])),3e4);
 </script>
