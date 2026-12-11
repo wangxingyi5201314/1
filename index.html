@@ -1,40 +1,32 @@
-<!DOCTYPE html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex,nofollow><title>写点什么</title><style>body{margin:0;min-height:100vh;background:#f5f1e8;font-family:system-ui;overflow:hidden}.h{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#999;font-size:18px;pointer-events:none}#a{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border:0;border-radius:50%;background:#111;color:#fff;font-size:32px;z-index:9}#s{position:fixed;left:12px;bottom:14px;color:#aaa;font-size:12px}.w{position:absolute;width:200px;min-height:120px;background:#fff8c9;border:1px solid #e8d98a;border-radius:8px;box-shadow:0 4px 16px #0003}.b{display:flex;justify-content:space-between;padding:4px 8px;cursor:move;color:#999;font-size:12px;user-select:none;touch-action:none}.b b{font-size:16px;cursor:pointer}textarea{width:100%;height:90px;border:0;background:none;resize:none;outline:0;padding:4px 10px 10px;font-size:16px;font-family:inherit;box-sizing:border-box}</style></head><body><div class=h>点右下角 + ，写点什么</div><div id=s>连接中…</div><button id=a>+</button><script>
-var T='ww/4d1f6fbb93f3a8bb063d',C=Math.random().toString(36).slice(2,10),N=[],V=0,E={},W,G,P;
-try{var c=JSON.parse(localStorage.wins2||'{}');N=c.notes||[];V=c.v||0}catch(e){}
-function cache(){localStorage.wins2=JSON.stringify({v:V,notes:N})}
-function render(){var seen={};N.forEach(function(n){seen[n.id]=1;var w=E[n.id];
-if(!w){w=document.createElement('div');w.className='w';w.innerHTML='<div class=b><span>✎</span><b>×</b></div><textarea placeholder="写汉字或字母…"></textarea>';var t=w.querySelector('textarea');
+<!DOCTYPE html><html lang=zh><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>写</title><style>body{margin:0;background:#f5f1e8;font-family:system-ui}.w{position:absolute;width:190px;background:#fff8c9;border:1px solid #e8d98a}.w b{float:right;cursor:pointer;padding:2px 6px;color:#999}textarea{width:100%;height:84px;border:0;background:none;outline:0;font-size:16px;box-sizing:border-box}#a{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:#111;color:#fff;font-size:30px}#s{position:fixed;left:10px;bottom:12px;color:#aaa;font-size:12px}</style></head><body><div id=s>连接中</div><button id=a>+</button><script>
+var T='ww/4d1f6fbb93f3a8bb063d',C=Math.random().toString(36).slice(2,9),N=[],V=0,W,P,G;
+function render(){document.querySelectorAll('.w').forEach(function(e){e.remove()});
+N.forEach(function(n,i){var d=document.createElement('div');d.className='w';
+d.style.left=n.x+'px';d.style.top=n.y+'px';
+d.innerHTML='<b>×</b><textarea></textarea>';var t=d.querySelector('textarea');t.value=n.t||'';
 t.oninput=function(){n.t=t.value;chg()};
-w.querySelector('b').onclick=function(){N=N.filter(function(x){return x.id!=n.id});chg();render()};
-var b=w.querySelector('.b'),sx,sy,ox,oy;
-b.onpointerdown=function(e){sx=e.clientX;sy=e.clientY;ox=n.x;oy=n.y;b.setPointerCapture(e.pointerId)};
-b.onpointermove=function(e){if(sx===undefined)return;n.x=Math.max(0,ox+e.clientX-sx);n.y=Math.max(0,oy+e.clientY-sy);w.style.left=n.x+'px';w.style.top=n.y+'px'};
-b.onpointerup=function(){sx=undefined;chg()};
-E[n.id]=w;document.body.appendChild(w)}
-w.style.left=n.x+'px';w.style.top=n.y+'px';var t=w.querySelector('textarea');
-if(document.activeElement!=t&&t.value!=n.t)t.value=n.t||''});
-Object.keys(E).forEach(function(id){if(!seen[id]){E[id].remove();delete E[id]}})}
-function chg(){V=Date.now();cache();clearTimeout(P);P=setTimeout(pub,400)}
-a.onclick=function(){var n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),x:20+Math.random()*40,y:20+Math.random()*60,t:''};N.push(n);chg();render();E[n.id].querySelector('textarea').focus()};
-render();
+d.querySelector('b').onclick=function(){N.splice(i,1);chg();render()};
+document.body.appendChild(d)})}
+function chg(){V=Date.now();clearTimeout(P);P=setTimeout(pub,400)}
+a.onclick=function(){N.push({x:20+Math.random()*50,y:20+Math.random()*70,t:''});chg();render();
+var ts=document.querySelectorAll('textarea');ts[ts.length-1].focus()};
 var enc=new TextEncoder(),dec=new TextDecoder();
 function str(x){var b=enc.encode(x);return[b.length>>8,b.length&255].concat([].slice.call(b))}
-function len(n){var o=[];do{var d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o}
+function len(n){var o=[];do{var d=n%128;n=n>>7;if(n>0)d|=128;o.push(d)}while(n>0);return o}
 function pkt(t,b){return new Uint8Array([t].concat(len(b.length),b))}
-function pub(){if(!W||W.readyState!=1)return;W.send(pkt(0x31,str(T).concat([].slice.call(enc.encode(JSON.stringify({v:V,by:C,notes:N}))))))}
-function remote(p){try{var d=JSON.parse(p)}catch(e){return}if(d.by==C)return;G=1;
-if(d.v>V){V=d.v;N=d.notes||[];cache();render()}else if(d.v<V&&N.length)pub()}
-function conn(){W=new WebSocket('wss://broker-cn.emqx.io:8084/mqtt','mqtt');W.binaryType='arraybuffer';var ping;
-W.onopen=function(){W.send(pkt(0x10,str('MQTT').concat([4,2,0,60],str('w'+C))))};
-W.onmessage=function(e){var buf=new Uint8Array(e.data),i=0;
-while(i<buf.length){var ty=buf[i]>>4,j=i+1,m=1,L=0,d;do{d=buf[j++];L+=(d&127)*m;m*=128}while(d&128);
-var body=buf.slice(j,j+L);
-if(ty==2){s.textContent='已同步';W.send(pkt(0x82,[0,1].concat(str(T),[0])));
-ping=setInterval(function(){if(W.readyState==1)W.send(new Uint8Array([0xC0,0]))},3e4);
+function pub(){if(W&&W.readyState==1)W.send(pkt(49,str(T).concat([].slice.call(enc.encode(JSON.stringify({v:V,by:C,notes:N}))))))}
+function conn(){W=new WebSocket('wss://broker-cn.emqx.io:8084/mqtt','mqtt');W.binaryType='arraybuffer';
+W.onopen=function(){W.send(pkt(16,str('MQTT').concat([4,2,0,60],str(C))))};
+W.onmessage=function(e){var b=new Uint8Array(e.data),i=0;
+while(i<b.length){var ty=b[i]>>4,j=i+1,m=1,L=0,d;do{d=b[j++];L+=(d&127)*m;m*=128}while(d&128);
+var body=b.slice(j,j+L);
+if(ty==2){s.textContent='已同步';W.send(pkt(130,[0,1].concat(str(T),[0])));
+setInterval(function(){if(W.readyState==1)W.send(new Uint8Array([192,0]))},3e4);
 setTimeout(function(){if(!G&&N.length)pub()},2500)}
-else if(ty==3)remote(dec.decode(body.slice(2+((body[0]<<8)|body[1]))));
+if(ty==3){try{var o=JSON.parse(dec.decode(body.slice(2+((body[0]<<8)|body[1]))));
+G=1;if(o.by!=C&&o.v>V){V=o.v;N=o.notes||[];render()}}catch(e){}}
 i=j+L}};
-W.onclose=function(){clearInterval(ping);s.textContent='连接断开，重连中…';setTimeout(conn,3000)};
-W.onerror=function(){try{W.close()}catch(e){}}}
+W.onclose=function(){s.textContent='重连中';setTimeout(conn,3000)};
+W.onerror=function(){W.close()}}
 conn();
 </script></body></html>
