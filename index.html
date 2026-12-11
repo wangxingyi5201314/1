@@ -1,36 +1,32 @@
-<meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;background:#eee}.w{position:absolute;width:190px;background:#ff8}.w b{float:right;cursor:pointer;color:#999}textarea{width:100%;height:84px;border:0;background:none;font-size:16px}#a{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:#111;color:#fff;font-size:30px}</style><div id=c></div><button id=a>+</button><script>
-T='ww/4d1f6fbb93f3a8bb063d';C=Math.random().toString(36).slice(2,8);N={};P=0;
-try{N=JSON.parse(localStorage.wins3||'{}')}catch(e){}
-cache=()=>localStorage.wins3=JSON.stringify(N);
-render=()=>{a2=document.activeElement;id=a2.dataset&&a2.dataset.i;s=a2.selectionStart;
-c.innerHTML=Object.values(N).filter(n=>!n.d).map(n=>`<div class=w style=left:${n.x}px;top:${n.y}px><b onclick=del('${n.id}')>×</b><textarea data-i=${n.id} oninput="up('${n.id}',this)"></textarea></div>`).join('');
+<meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;background:#eee}.w{position:absolute;width:190px;background:#ff8}.w b{float:right;cursor:pointer;color:#999}textarea{width:100%;height:80px;border:0;background:0;font-size:16px}#a{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:#111;color:#fff;font-size:30px}</style><div id=c></div><button id=a>+</button><script>
+T='ww/4d1f6fbb93f3a8bb063d';C=Math.random().toString(36).slice(2,8);P=0;
+try{N=JSON.parse(localStorage.w||'{}')}catch(e){N={}}
+R=()=>{e=document.activeElement;i=e.dataset&&e.dataset.i;s=e.selectionStart;
+c.innerHTML=Object.values(N).filter(n=>!n.d).map(n=>`<div class=w style=left:${n.x}px;top:${n.y}px><b onclick=D('${n.id}')>×</b><textarea data-i=${n.id} oninput="U('${n.id}',this)"></textarea></div>`).join('');
 document.querySelectorAll('textarea').forEach(t=>t.value=N[t.dataset.i].t||'');
-if(id&&N[id]&&!N[id].d){t=document.querySelector(`textarea[data-i="${id}"]`);t.focus();t.setSelectionRange(s,s)}};
-chg=()=>{cache();clearTimeout(P);P=setTimeout(pub,600)};
-up=(id,t)=>{N[id].t=t.value;N[id].v=Date.now();chg()};
-del=id=>{N[id].d=1;N[id].v=Date.now();render();chg()};
-a.onclick=()=>{id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-N[id]={id,x:Math.random()*70,y:Math.random()*90,t:'',v:Date.now()};render();chg()};
-render();
-E=new TextEncoder();D=new TextDecoder();
+if(i&&N[i]&&!N[i].d){t=document.querySelector(`[data-i="${i}"]`);t.focus();t.setSelectionRange(s,s)}};
+S=()=>{localStorage.w=JSON.stringify(N);clearTimeout(P);P=setTimeout(B,600)};
+U=(i,t)=>{N[i].t=t.value;N[i].v=Date.now();S()};
+D=i=>{N[i].d=1;N[i].v=Date.now();R();S()};
+a.onclick=()=>{i=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+N[i]={id:i,x:Math.random()*70,y:Math.random()*90,t:'',v:Date.now()};R();S()};
+R();
+E=new TextEncoder();X=new TextDecoder();
 str=x=>{b=E.encode(x);return[b.length>>8,b.length&255,...b]};
 len=n=>{o=[];do{d=n%128;n>>=7;if(n)d|=128;o.push(d)}while(n);return o};
 pkt=(t,b)=>new Uint8Array([t,...len(b.length),...b]);
-pub=()=>{if(W.readyState!=1)return;
-list=Object.values(N).filter(n=>!n.d||Date.now()-n.v<6048e5);
-W.send(pkt(49,[...str(T),...E.encode(JSON.stringify({v:Date.now(),b:C,n:list}))]))};
-conn=()=>{W=new WebSocket('wss://broker-cn.emqx.io:8084/mqtt','mqtt');W.binaryType='arraybuffer';
+B=()=>W.readyState==1&&W.send(pkt(49,[...str(T),...E.encode(JSON.stringify({v:Date.now(),b:C,n:Object.values(N).filter(n=>!n.d||Date.now()-n.v<6e8)}))]));
+K=()=>{W=new WebSocket('wss://broker-cn.emqx.io:8084/mqtt','mqtt');W.binaryType='arraybuffer';
 W.onopen=()=>W.send(pkt(16,[...str('MQTT'),4,2,0,0,...str(C)]));
 W.onmessage=e=>{b=new Uint8Array(e.data);i=0;
-while(i<b.length){ty=b[i]>>4;j=i+1;m=1;L=0;do{d=b[j++];L+=(d&127)*m;m*=128}while(d&128);
-body=b.slice(j,j+L);
-if(ty==2)W.send(pkt(130,[0,1,...str(T),0]));
-if(ty==3)try{tl=(body[0]<<8)|body[1];o=JSON.parse(D.decode(body.slice(2+tl)));
-if(o.b!=C){R={};(o.n||o.notes||[]).forEach((m,k)=>{m.id=m.id||'old'+k;m.v=m.v||o.v||1;R[m.id]=m;
-if(!N[m.id]||m.v>N[m.id].v)N[m.id]=m});
-render();cache();
-if(Object.values(N).some(n=>!R[n.id]||n.v>R[n.id].v))chg()}}catch(e){}
+while(i<b.length){y=b[i]>>4;j=i+1;m=1;L=0;do{d=b[j++];L+=(d&127)*m;m*=128}while(d&128);
+q=b.slice(j,j+L);
+if(y==2)W.send(pkt(130,[0,1,...str(T),0]));
+if(y==3)try{o=JSON.parse(X.decode(q.slice(2+((q[0]<<8)|q[1]))));
+if(o.b!=C){r={};o.n.forEach(m=>{r[m.id]=m;if(!N[m.id]||m.v>N[m.id].v)N[m.id]=m});
+R();localStorage.w=JSON.stringify(N);
+if(Object.values(N).some(n=>!r[n.id]||n.v>r[n.id].v))S()}}catch(e){}
 i=j+L}};
-W.onclose=()=>setTimeout(conn,3e3);W.onerror=()=>W.close()};
-conn();
+W.onclose=()=>setTimeout(K,3e3);W.onerror=()=>W.close()};
+K();
 </script>
