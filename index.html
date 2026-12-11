@@ -1,15 +1,23 @@
-<meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;background:#eee}.w{position:absolute;width:190px;background:#ff8}.w b{float:right;cursor:pointer;color:#999}textarea{width:100%;height:80px;border:0;background:0;font-size:16px}#a{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:#111;color:#fff;font-size:30px}</style><div id=c></div><button id=a>+</button><script>
-T='ww/4d1f6fbb93f3a8bb063d';C=Math.random().toString(36).slice(2,8);P=0;
+<meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;background:#eee}.w{position:absolute;width:180px;background:#ff8}.w b{float:right;cursor:pointer;color:#999}textarea{width:100%;height:80px;border:0;background:0;font-size:16px}#a{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:#111;color:#fff;font-size:30px}#v{position:fixed;left:18px;bottom:24px;padding:12px 20px;border-radius:24px;border:0;background:#111;color:#fff;font-size:16px}</style><div id=c></div><button id=v>保存</button><button id=a>+</button><script>
+T='ww/4d1f6fbb93f3a8bb063d';C=Math.random().toString(36).slice(2,8);P=Q=0;
 try{N=JSON.parse(localStorage.w||'{}')}catch(e){N={}}
 R=()=>{e=document.activeElement;i=e.dataset&&e.dataset.i;s=e.selectionStart;
-c.innerHTML=Object.values(N).filter(n=>!n.d).map(n=>`<div class=w style=left:${n.x}px;top:${n.y}px><b onclick=D('${n.id}')>×</b><textarea data-i=${n.id} oninput="U('${n.id}',this)"></textarea></div>`).join('');
+L=Object.values(N).filter(n=>!n.d).sort((x,y)=>x.id<y.id?-1:1);
+if(L.some((n,k)=>L.some((m,j)=>j>k&&Math.abs(n.x-m.x)<185&&Math.abs(n.y-m.y)<100))){
+cols=Math.max(1,Math.floor(innerWidth/185));
+L.forEach((n,k)=>{n.x=3+(k%cols)*185;n.y=3+Math.floor(k/cols)*105})}
+c.innerHTML=L.map(n=>`<div class=w style=left:${n.x}px;top:${n.y}px><b onclick=D('${n.id}')>×</b><textarea data-i=${n.id} oninput="U('${n.id}',this)"></textarea></div>`).join('');
 document.querySelectorAll('textarea').forEach(t=>t.value=N[t.dataset.i].t||'');
 if(i&&N[i]&&!N[i].d){t=document.querySelector(`[data-i="${i}"]`);t.focus();t.setSelectionRange(s,s)}};
 S=()=>{localStorage.w=JSON.stringify(N);clearTimeout(P);P=setTimeout(B,600)};
 U=(i,t)=>{N[i].t=t.value;N[i].v=Date.now();S()};
 D=i=>{N[i].d=1;N[i].v=Date.now();R();S()};
 a.onclick=()=>{i=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-N[i]={id:i,x:Math.random()*70,y:Math.random()*90,t:'',v:Date.now()};R();S()};
+k=Object.values(N).filter(n=>!n.d).length;cols=Math.max(1,Math.floor(innerWidth/185));
+N[i]={id:i,x:3+(k%cols)*185,y:3+Math.floor(k/cols)*105,t:'',v:Date.now()};R();S()};
+v.onclick=()=>{clearTimeout(P);localStorage.w=JSON.stringify(N);
+if(W.readyState==1){B();v.textContent='已保存'}else{Q=1;v.textContent='连接中…'}
+setTimeout(()=>v.textContent='保存',1500)};
 R();
 E=new TextEncoder();X=new TextDecoder();
 str=x=>{b=E.encode(x);return[b.length>>8,b.length&255,...b]};
@@ -21,11 +29,13 @@ W.onopen=()=>W.send(pkt(16,[...str('MQTT'),4,2,0,0,...str(C)]));
 W.onmessage=e=>{b=new Uint8Array(e.data);i=0;
 while(i<b.length){y=b[i]>>4;j=i+1;m=1;L=0;do{d=b[j++];L+=(d&127)*m;m*=128}while(d&128);
 q=b.slice(j,j+L);
-if(y==2)W.send(pkt(130,[0,1,...str(T),0]));
+if(y==2){W.send(pkt(130,[0,1,...str(T),0]));
+setTimeout(()=>{if(Q){Q=0;B();v.textContent='已保存'}},2e3)}
 if(y==3)try{o=JSON.parse(X.decode(q.slice(2+((q[0]<<8)|q[1]))));
 if(o.b!=C){r={};o.n.forEach(m=>{r[m.id]=m;if(!N[m.id]||m.v>N[m.id].v)N[m.id]=m});
 R();localStorage.w=JSON.stringify(N);
-if(Object.values(N).some(n=>!r[n.id]||n.v>r[n.id].v))S()}}catch(e){}
+if(Q){Q=0;B();v.textContent='已保存'}
+else if(Object.values(N).some(n=>!r[n.id]||n.v>r[n.id].v))S()}}catch(e){}
 i=j+L}};
 W.onclose=()=>setTimeout(K,3e3);W.onerror=()=>W.close()};
 K();
