@@ -1,1 +1,32 @@
-<meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;background:#eee}.w{position:absolute;width:190px;background:#ff8}.w b{float:right;cursor:pointer;color:#999}textarea{width:100%;height:84px;border:0;background:none;font-size:16px}#a{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:#111;color:#fff;font-size:30px}</style><div id=c></div><button id=a>+</button><script>T='ww/4d1f6fbb93f3a8bb063d';C=Math.random().toString(36).slice(2,8);N=[];v=0;G=P=0;render=()=>{c.innerHTML=N.map((n,i)=>`<div class=w style=left:${n.x}px;top:${n.y}px><b onclick=del(${i})>×</b><textarea oninput="N[${i}].t=this.value;chg()"></textarea></div>`).join('');document.querySelectorAll('textarea').forEach((t,i)=>t.value=N[i].t||'')};del=i=>{N.splice(i,1);chg();render()};chg=()=>{v=Date.now();clearTimeout(P);P=setTimeout(pub,400)};a.onclick=()=>{N.push({x:Math.random()*70,y:Math.random()*90,t:''});chg();render()};E=new TextEncoder();D=new TextDecoder();str=x=>{b=E.encode(x);return[b.length>>8,b.length&255,...b]};len=n=>{o=[];do{d=n%128;n>>=7;if(n)d|=128;o.push(d)}while(n);return o};pkt=(t,b)=>new Uint8Array([t,...len(b.length),...b]);pub=()=>W.readyState==1&&W.send(pkt(49,[...str(T),...E.encode(JSON.stringify({v,b:C,n:N}))]));conn=()=>{W=new WebSocket('wss://broker-cn.emqx.io:8084/mqtt','mqtt');W.binaryType='arraybuffer';W.onopen=()=>W.send(pkt(16,[...str('MQTT'),4,2,0,0,...str(C)]));W.onmessage=e=>{b=new Uint8Array(e.data);i=0;while(i<b.length){ty=b[i]>>4;j=i+1;m=1;L=0;do{d=b[j++];L+=(d&127)*m;m*=128}while(d&128);body=b.slice(j,j+L);if(ty==2){W.send(pkt(130,[0,1,...str(T),0]));setTimeout(()=>{G||!N.length||pub()},2e3)}if(ty==3)try{o=JSON.parse(D.decode(body.slice(2+((body[0]<<8)|body[1]))));G=1;if(o.b!=C&&o.v>v){v=o.v;N=o.n||o.notes||[];render()}}catch(e){}i=j+L}};W.onclose=()=>setTimeout(conn,3e3);W.onerror=()=>W.close()};conn();</script>
+<meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;background:#eee}.w{position:absolute;width:190px;background:#ff8}.w b{float:right;cursor:pointer;color:#999}textarea{width:100%;height:84px;border:0;background:none;font-size:16px}#a{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:#111;color:#fff;font-size:30px}</style><div id=c></div><button id=a>+</button><script>
+T='ww/4d1f6fbb93f3a8bb063d';C=Math.random().toString(36).slice(2,8);N={};
+render=()=>{a2=document.activeElement;id=a2.dataset&&a2.dataset.i;s=a2.selectionStart;
+c.innerHTML=Object.values(N).map(n=>`<div class=w style=left:${n.x}px;top:${n.y}px><b onclick=del('${n.id}')>×</b><textarea data-i=${n.id} oninput="up('${n.id}',this)"></textarea></div>`).join('');
+document.querySelectorAll('textarea').forEach(t=>t.value=N[t.dataset.i].t||'');
+if(id&&N[id]){t=document.querySelector(`textarea[data-i="${id}"]`);t.focus();t.setSelectionRange(s,s)}};
+up=(id,t)=>{n=N[id];n.t=t.value;n.v=Date.now();clearTimeout(n.p);n.p=setTimeout(()=>pub(n),600)};
+del=id=>{delete N[id];send(T+'/'+id,'');render()};
+a.onclick=()=>{id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+N[id]={id,x:Math.random()*70,y:Math.random()*90,t:'',v:Date.now()};render();pub(N[id])};
+E=new TextEncoder();D=new TextDecoder();
+str=x=>{b=E.encode(x);return[b.length>>8,b.length&255,...b]};
+len=n=>{o=[];do{d=n%128;n>>=7;if(n)d|=128;o.push(d)}while(n);return o};
+pkt=(t,b)=>new Uint8Array([t,...len(b.length),...b]);
+send=(topic,msg)=>W.readyState==1&&W.send(pkt(49,[...str(topic),...E.encode(msg)]));
+pub=n=>send(T+'/'+n.id,JSON.stringify({x:n.x,y:n.y,t:n.t,v:n.v,b:C}));
+conn=()=>{W=new WebSocket('wss://broker-cn.emqx.io:8084/mqtt','mqtt');W.binaryType='arraybuffer';
+W.onopen=()=>W.send(pkt(16,[...str('MQTT'),4,2,0,0,...str(C)]));
+W.onmessage=e=>{b=new Uint8Array(e.data);i=0;
+while(i<b.length){ty=b[i]>>4;j=i+1;m=1;L=0;do{d=b[j++];L+=(d&127)*m;m*=128}while(d&128);
+body=b.slice(j,j+L);
+if(ty==2)W.send(pkt(130,[0,1,...str(T+'/#'),0]));
+if(ty==3){tl=(body[0]<<8)|body[1];topic=D.decode(body.slice(2,2+tl));msg=D.decode(body.slice(2+tl));
+if(topic==T){try{o=JSON.parse(msg);(o.n||o.notes||[]).forEach((n,k)=>{id=n.id||'old'+k;
+if(!N[id]){N[id]={id,x:n.x,y:n.y,t:n.t,v:o.v||1};pub(N[id])}});render()}catch(e){}}
+else{id=topic.slice(T.length+1);
+if(!msg){if(N[id]){delete N[id];render()}}
+else try{o=JSON.parse(msg);if(o.b!=C&&(!N[id]||o.v>N[id].v)){N[id]={id,x:o.x,y:o.y,t:o.t,v:o.v};render()}}catch(e){}}}
+i=j+L}};
+W.onclose=()=>setTimeout(conn,3e3);W.onerror=()=>W.close()};
+conn();
+</script>
